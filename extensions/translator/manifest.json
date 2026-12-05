@@ -1,0 +1,33 @@
+{
+  "id": "imw.translator",
+  "name": "翻译",
+  "version": "1.0.0",
+  "api": "^1.0.0",
+  "description": "消息菜单翻译与多语言翻译工具",
+  "author": "IIROSE",
+  "icon": "translate",
+  "entry": "plugin.evc",
+  "platforms": null,
+  "permissions": [
+    "message.read",
+    "message.render",
+    "net",
+    "message.send",
+    "clipboard.write"
+  ],
+  "netHosts": [
+    "a.iirose.com",
+    "api.mymemory.translated.net"
+  ],
+  "contributes": {
+    "pipelines": [],
+    "slots": [
+      "message.actions",
+      "message.body",
+      "settings.pages",
+      "locales"
+    ],
+    "commands": []
+  },
+  "settings": []
+}

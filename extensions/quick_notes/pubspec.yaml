@@ -1,0 +1,13 @@
+name: quick_notes
+description: IIROSE 客户端第三方扩展：快捷便签（输入框工具格中的随身便签）。
+version: 1.0.0
+publish_to: none
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  rose_ext:
+    path: ../../packages/rose_ext

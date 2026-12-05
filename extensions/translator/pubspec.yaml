@@ -1,0 +1,13 @@
+name: translator
+description: IIROSE 客户端第三方扩展：翻译（消息菜单翻译与多语言翻译工具）。
+version: 1.0.0
+publish_to: none
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  rose_ext:
+    path: ../../packages/rose_ext

@@ -1,0 +1,13 @@
+name: protocol_terminal
+description: IIROSE 客户端第三方扩展：协议终端（查看并发送原始协议帧）。
+version: 1.0.0
+publish_to: none
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  rose_ext:
+    path: ../../packages/rose_ext

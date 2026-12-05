@@ -1,0 +1,12 @@
+name: rose_ext
+description: Public extension interface package for the IIROSE Flutter client.
+version: 1.0.0
+publish_to: none
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  qr: ^4.0.1

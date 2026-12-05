@@ -1,0 +1,27 @@
+{
+  "id": "devtools.protocol-terminal",
+  "name": "协议终端",
+  "version": "1.0.0",
+  "api": "^1.0.0",
+  "description": "查看并发送原始协议帧",
+  "author": "IIROSE",
+  "icon": "terminal",
+  "entry": "plugin.evc",
+  "platforms": null,
+  "permissions": [
+    "wire.read",
+    "wire.write"
+  ],
+  "netHosts": [],
+  "contributes": {
+    "pipelines": [
+      "wire.in",
+      "wire.out"
+    ],
+    "slots": [
+      "settings.pages"
+    ],
+    "commands": []
+  },
+  "settings": []
+}

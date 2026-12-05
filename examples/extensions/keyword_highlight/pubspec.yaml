@@ -1,0 +1,14 @@
+name: keyword_highlight
+description: IIROSE 客户端官方示例扩展：关键词高亮。
+version: 0.5.0
+publish_to: none
+
+environment:
+  sdk: ^3.6.0
+  flutter: ">=3.27.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  rose_ext:
+    path: ../../../packages/rose_ext

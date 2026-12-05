@@ -1,0 +1,29 @@
+{
+  "id": "example.highlight",
+  "name": "关键词高亮",
+  "version": "0.5.0",
+  "api": "^1.0.0",
+  "description": "命中关键词的消息加底色，并可自动回复预设内容。",
+  "author": "示例作者",
+  "homepage": "https://example.org/highlight",
+  "icon": "highlight",
+  "entry": "plugin.evc",
+  "platforms": null,
+  "permissions": ["message.read", "message.render", "message.send", "notify"],
+  "netHosts": [],
+  "contributes": {
+    "pipelines": ["event"],
+    "slots": ["message.body", "palette.commands", "message.actions", "shortcuts"],
+    "commands": ["添加关键词", "暂停高亮"]
+  },
+  "settings": [
+    { "type": "chips",  "key": "keywords", "title": "关键词", "default": [], "maxItems": 50, "addLabel": "添加关键词" },
+    { "type": "select", "key": "scope", "title": "匹配范围", "subtitle": "在哪些会话里查找关键词",
+      "options": [ { "value": "room", "label": "仅房间" }, { "value": "all", "label": "房间与私聊" } ], "default": "all" },
+    { "type": "color",  "key": "color", "title": "高亮底色", "section": "显示与提醒", "default": null, "allowFollowTheme": true },
+    { "type": "toggle", "key": "boldSender", "title": "同时加粗发送者昵称", "subtitle": "让命中的消息在快速滚动时更容易看到", "section": "显示与提醒", "default": true },
+    { "type": "toggle", "key": "sound", "title": "命中时播放提示音", "subtitle": "遵循“通知与声音”里的免打扰时段", "section": "显示与提醒", "default": false },
+    { "type": "toggle", "key": "notify", "title": "命中时发送系统通知", "subtitle": "应用在后台时才会弹出", "section": "显示与提醒", "default": false },
+    { "type": "shortcut", "key": "toggleKey", "title": "暂停或恢复高亮", "section": "快捷键", "command": "highlight.toggle", "default": "Ctrl+Shift+H" }
+  ]
+}

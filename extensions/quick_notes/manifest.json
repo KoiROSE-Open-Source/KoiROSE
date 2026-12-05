@@ -1,0 +1,22 @@
+{
+  "id": "imw.quick-notes",
+  "name": "快捷便签",
+  "version": "1.0.0",
+  "api": "^1.0.0",
+  "description": "输入框工具格中的随身便签",
+  "author": "IIROSE",
+  "icon": "note",
+  "entry": "plugin.evc",
+  "platforms": null,
+  "permissions": [],
+  "netHosts": [],
+  "contributes": {
+    "pipelines": [],
+    "slots": [
+      "composer.tools",
+      "locales"
+    ],
+    "commands": []
+  },
+  "settings": []
+}
