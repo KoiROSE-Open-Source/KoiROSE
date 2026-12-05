@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="https://github.com/KoiROSE-Open-Source/KoiROSE/releases/latest">下载客户端 (Windows / Android / macOS / iOS)</a> ·
-  <a href="https://github.com/KoiROSE-Open-Source/KoiROSE/releases/tag/extensions-v1.0.0">官方扩展包 (.rosex)</a> ·
+  <a href="https://github.com/KoiROSE-Open-Source/KoiROSE/releases/tag/extensions-v1.1.0">官方扩展包 (.rosex)</a> ·
   <a href="docs/README.md">插件开发文档</a> ·
   <a href="https://github.com/KoiROSE-Open-Source/KoiROSE-Media-Station">官方点歌台扩展</a>
 </p>
@@ -35,7 +35,7 @@
 
 ## 安装扩展包（`.rosex`）
 
-1. 前往官方扩展独立发行版（[extensions-v1.0.0](https://github.com/KoiROSE-Open-Source/KoiROSE/releases/tag/extensions-v1.0.0)）下载所需 `.rosex` 文件（或自行编译）。
+1. 前往官方扩展独立发行版（[extensions-v1.1.0](https://github.com/KoiROSE-Open-Source/KoiROSE/releases/tag/extensions-v1.1.0)）下载所需 `.rosex` 文件（或自行编译）。
 2. 打开 KoiROSE，进入左侧栏 **扩展 → 已安装**，点击右下角 **从文件安装** 浮窗按钮选择 `.rosex` 文件即可完成侧载。
 
 ## 本地开发与打包扩展

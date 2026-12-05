@@ -53,7 +53,7 @@ dart run tool/rosex.dart index add index.json dist/com.example.my_ext-1.0.0.rose
   --changelog "首个正式版本发布"
 ```
 
-该命令会自动从 `.rosex` 内部的 `manifest.json` 提取 `id`、`version`、`api`、`permissions`、`netHosts`、`platforms`，并计算 `sha256` 与文件体积，确保目录描述与包内清单严格一致。
+该命令会自动从 `.rosex` 内部的 `manifest.json` 提取 `id`、`version`、`api`、`permissions`、`netHosts`、`platforms` 与 `locales`（多语言元数据），更新 `updatedAt`（防重放时间戳），并计算 `sha256` 与文件体积，确保目录描述与包内清单严格一致。
 
 ### 2.3 对目录签名
 
@@ -73,4 +73,11 @@ https://example.org/koirose/index.json#key=<base64url公钥>
 
 用户在客户端 **扩展 → 订阅源** 粘贴此链接，客户端会自动固定公钥并校验签名；后续通过该源下载的 `.rosex` 也会逐一校验 SHA-256 哈希。
 
-> **权限变更提示**：当某个扩展的新版本在 `manifest.json` 中新增了权限或网络域名白名单时，客户端更新前会强制弹窗请用户重新确认授权。
+---
+
+## 3. 升级、来源隔离与回退规则
+
+- **新增权限与域名必经重新授权**：当新版本在 `manifest.json` 中新增了权限（如 `ui.decorate`、`event.intercept`）或 `netHosts` 白名单（通配符域名会醒目提示）时，即使策略为自动更新也会退化为「仅提醒」，升级前必须弹出授权框由用户确认。
+- **版本号递增与防降级**：修改权限或发布修复时请务必递增 `version`；客户端拒绝直接覆盖安装低于当前已安装版本的 `.rosex`（如需回退，应在扩展详情页使用「回退到上一个版本」）。
+- **来源隔离**：已从某个订阅源或本地文件安装的扩展，不允许由另一个来源的同 `id` 扩展包直接覆盖接管其授权与私有数据，必须先卸载后再从新来源安装。
+- **激活失败自动回滚**：通过订阅源更新扩展时，若新版本激活失败，宿主会自动回滚到上一个保留版本并将更新策略临时切换为「仅提醒」。

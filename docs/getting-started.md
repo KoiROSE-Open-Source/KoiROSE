@@ -71,7 +71,7 @@ class HelloWorldPlugin implements RosePlugin {
 RosePlugin createPlugin() => HelloWorldPlugin();
 ```
 
-> **提示**：运行时客户端始终以压缩包内的 `manifest.json` 作为权威清单与权限依据；代码里的 `manifest` 属性仅作开发期静态标识。
+> **提示**：运行时客户端始终以压缩包内的 `manifest.json` 作为权威清单与权限依据；代码里的 `manifest` 属性仅作开发期静态标识。若扩展需要调用 `ctx.slots.wrap` / `replace` 或使用 `Slots.overlay`，请在 `manifest.json` 中同时声明 `"ui.decorate"` 权限及对应 `contributes.slots` 项；若需读取 `ctx.host.privacy`，请将 `"api"` 设为 `"^1.1.0"`。
 
 ## 4. 编译并打包 `.rosex`
 
@@ -81,7 +81,7 @@ dart run tool/rosex.dart build extensions/hello_world -o hello_world.rosex
 
 该命令会自动完成以下检查与打包流程：
 1. 校验 `manifest.json` 合法性（`id`、`version`、`api`、权限键与声明式设置规格）。
-2. 使用内置绑定表将 `lib/` 下的 Dart 源码编译为跨平台字节码 `plugin.evc`。
+2. 使用内置绑定表将 `lib/` 下的 Dart 源码编译为跨平台字节码 `plugin.evc`（运行时会进一步校验沙箱限制，禁止 `dart:io`、`dart:isolate` 等未开放接口）。
 3. 打包生成 `.rosex` 文件，并在终端打印文件大小与 SHA-256 校验值。
 
 如不指定 `-o`，默认输出到 `<扩展目录>/build/<id>-<version>.rosex`。

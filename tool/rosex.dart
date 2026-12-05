@@ -501,6 +501,11 @@ Future<int> _cmdIndexAdd(List<String> args) async {
       if (manifest.icon != null) 'icon': manifest.icon,
       if (opts['--category'] != null) 'category': opts['--category'],
       if (manifest.homepage != null) 'homepage': manifest.homepage,
+      if (manifest.locales.isNotEmpty)
+        'locales': {
+          for (final entry in manifest.locales.entries)
+            entry.key: Map<String, String>.of(entry.value),
+        },
       'versions': <Object>[],
     };
     extensions.add(targetExt);
@@ -510,6 +515,12 @@ Future<int> _cmdIndexAdd(List<String> args) async {
     targetExt['description'] = manifest.description;
     if (opts['--category'] != null) targetExt['category'] = opts['--category'];
     if (manifest.homepage != null) targetExt['homepage'] = manifest.homepage;
+    if (manifest.locales.isNotEmpty) {
+      targetExt['locales'] = {
+        for (final entry in manifest.locales.entries)
+          entry.key: Map<String, String>.of(entry.value),
+      };
+    }
   }
 
   final versions = (targetExt['versions'] as List? ?? <Object>[])
@@ -563,7 +574,13 @@ Future<int> _cmdIndexSign(List<String> args) async {
     return 1;
   }
 
-  final seed = _decodeBase64Url(keyFile.readAsStringSync());
+  final Uint8List seed;
+  try {
+    seed = _decodeBase64Url(keyFile.readAsStringSync());
+  } on FormatException {
+    stderr.writeln('私钥文件不是合法的 base64url 文本');
+    return 1;
+  }
   if (seed.length != 32) {
     stderr.writeln('私钥长度不合法：期望 32 字节种子');
     return 1;

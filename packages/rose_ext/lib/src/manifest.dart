@@ -1,4 +1,7 @@
+import 'net_host_pattern.dart';
 import 'permissions.dart';
+
+export 'net_host_pattern.dart';
 
 /// 扩展清单、贡献声明与八种声明式设置规格（纯 Dart，不依赖 Flutter）。
 final class PluginManifest {
@@ -17,6 +20,7 @@ final class PluginManifest {
     this.settings = const [],
     this.platforms,
     this.entry = 'plugin.evc',
+    this.locales = const {},
   });
 
   /// 反向域名风格标识符校验正则，见 04-package-and-sources.md。
@@ -38,6 +42,37 @@ final class PluginManifest {
   final List<SettingSpec> settings;
   final List<String>? platforms;
   final String entry;
+
+  /// 可选的多语言映射表（`localeCode -> { 原文或键: 译文 }`），用于宿主在未启用
+  /// 或预览清单时本地化扩展名称、简介、命令、声明式设置项等元数据。
+  final Map<String, Map<String, String>> locales;
+
+  /// 按目标语言代码查找清单内声明的本地化文案，找不到时原样返回 [text]。
+  String localize(String text, String localeCode) {
+    if (text.isEmpty || locales.isEmpty) return text;
+    final active = _normalizeManifestLocale(localeCode);
+    final exact = locales[active]?[text];
+    if (exact != null && exact.isNotEmpty) return exact;
+
+    if ((active == 'zh_HK' || active == 'zh_MO' || active == 'zh_HANT') &&
+        active != 'zh_TW') {
+      final tw = locales['zh_TW']?[text];
+      if (tw != null && tw.isNotEmpty) return tw;
+    }
+
+    final lang = active.split('_').first;
+    if (lang == 'en' && active != 'en_US') {
+      final en = locales['en_US']?[text];
+      if (en != null && en.isNotEmpty) return en;
+    } else if (lang == 'zh' && active != 'zh_CN') {
+      final cn = locales['zh_CN']?[text];
+      if (cn != null && cn.isNotEmpty) return cn;
+    }
+
+    final byLang = locales[lang]?[text];
+    if (byLang != null && byLang.isNotEmpty) return byLang;
+    return text;
+  }
 
   /// 从 JSON 映射解析清单。
   ///
@@ -61,7 +96,7 @@ final class PluginManifest {
     final entry = _optionalString(json, 'entry') ?? 'plugin.evc';
 
     final permissions = _parsePermissions(json['permissions']);
-    final netHosts = _optionalStringList(json, 'netHosts') ?? const <String>[];
+    final netHosts = _parseNetHosts(json);
     final platforms = _optionalStringList(json, 'platforms');
 
     final rawContributes = json['contributes'];
@@ -97,6 +132,8 @@ final class PluginManifest {
       }
     }
 
+    final locales = _parseLocales(json['locales']);
+
     return PluginManifest(
       id: id,
       name: name,
@@ -112,6 +149,7 @@ final class PluginManifest {
       settings: List<SettingSpec>.unmodifiable(settings),
       platforms: platforms == null ? null : List<String>.unmodifiable(platforms),
       entry: entry,
+      locales: locales,
     );
   }
 
@@ -130,6 +168,11 @@ final class PluginManifest {
         'netHosts': List<String>.of(netHosts),
         'contributes': contributes.toJson(),
         'settings': [for (final s in settings) s.toJson()],
+        if (locales.isNotEmpty)
+          'locales': {
+            for (final entry in locales.entries)
+              entry.key: Map<String, String>.of(entry.value),
+          },
       };
 }
 
@@ -661,6 +704,19 @@ List<String>? _optionalStringList(Map<String, Object?> json, String field) {
   return out;
 }
 
+/// Parses `netHosts`, rejecting any entry that [NetHostPattern.validate]
+/// refuses so an over-broad or malformed pattern never reaches consent.
+List<String> _parseNetHosts(Map<String, Object?> json) {
+  final hosts = _optionalStringList(json, 'netHosts') ?? const <String>[];
+  for (var i = 0; i < hosts.length; i++) {
+    final reason = NetHostPattern.validate(hosts[i]);
+    if (reason != null) {
+      throw FormatException('清单字段 "netHosts[$i]"（"${hosts[i]}"）不合法：$reason');
+    }
+  }
+  return hosts;
+}
+
 List<RosePermission> _parsePermissions(Object? raw) {
   if (raw == null) return const [];
   if (raw is! List) {
@@ -687,4 +743,49 @@ Map<String, Object?> _asStringKeyMap(Map<Object?, Object?> raw, String field) {
     out[k] = entry.value;
   }
   return out;
+}
+
+String _normalizeManifestLocale(String raw) {
+  final clean = raw.trim().replaceAll('-', '_');
+  if (clean.isEmpty) return 'zh_CN';
+  final parts = clean.split('_').where((p) => p.isNotEmpty).toList();
+  if (parts.isEmpty) return 'zh_CN';
+  final lang = parts[0].toLowerCase();
+  if (parts.length == 1) {
+    return switch (lang) {
+      'zh' => 'zh_CN',
+      'en' => 'en_US',
+      _ => lang,
+    };
+  }
+  final region = parts[1].toUpperCase();
+  return '${lang}_$region';
+}
+
+Map<String, Map<String, String>> _parseLocales(Object? raw) {
+  if (raw == null || raw is! Map) {
+    return const <String, Map<String, String>>{};
+  }
+  final out = <String, Map<String, String>>{};
+  for (final entry in raw.entries) {
+    final locKey = entry.key;
+    final table = entry.value;
+    if (locKey is! String || locKey.trim().isEmpty || table is! Map) {
+      continue;
+    }
+    final normalizedCode = _normalizeManifestLocale(locKey);
+    final merged = Map<String, String>.of(out[normalizedCode] ?? const {});
+    for (final kv in table.entries) {
+      final k = kv.key;
+      final v = kv.value;
+      if (k is String && k.isNotEmpty && v is String && v.isNotEmpty) {
+        merged[k] = v;
+      }
+    }
+    if (merged.isNotEmpty) {
+      out[normalizedCode] = Map<String, String>.unmodifiable(merged);
+    }
+  }
+  if (out.isEmpty) return const <String, Map<String, String>>{};
+  return Map<String, Map<String, String>>.unmodifiable(out);
 }

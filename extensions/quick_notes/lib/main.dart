@@ -65,6 +65,10 @@ class QuickNotesStore extends ChangeNotifier {
     _load(ctx.host.storage);
   }
 
+  void onLocaleChanged() {
+    _notify();
+  }
+
   void detach() {
     _ctx = null;
   }
@@ -170,6 +174,10 @@ class QuickNotesPlugin implements RosePlugin {
   void activate(RoseContext ctx) {
     final store = QuickNotesStore()..attach(ctx);
 
+    ctx.listen(ctx.host.i18n.changes, (String _) {
+      store.onLocaleChanged();
+    });
+
     ctx.slots.add(
       Slots.locales,
       const LocalePackContribution(
@@ -184,6 +192,7 @@ class QuickNotesPlugin implements RosePlugin {
           'ext.notes.cancel': '取消',
           'ext.notes.save': '保存',
           'ext.notes.delete': '删除便签',
+          '快捷便签': '快捷便签',
         },
       ),
     );
@@ -201,6 +210,7 @@ class QuickNotesPlugin implements RosePlugin {
           'ext.notes.cancel': '取消',
           'ext.notes.save': '儲存',
           'ext.notes.delete': '刪除便籤',
+          '快捷便签': '快捷便籤',
         },
       ),
     );
@@ -218,6 +228,7 @@ class QuickNotesPlugin implements RosePlugin {
           'ext.notes.cancel': 'Cancel',
           'ext.notes.save': 'Save',
           'ext.notes.delete': 'Delete note',
+          '快捷便签': 'Quick Notes',
         },
       ),
     );
@@ -462,72 +473,77 @@ class _QuickNoteEditorBodyState extends State<_QuickNoteEditorBody> {
   Widget build(BuildContext context) {
     final colors = RoseTheme.colorsOf(context);
     final s = widget.store;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        Text(
-          s.tr('ext.notes.field_title', '标题（可选）'),
-          style: TextStyle(
-            fontSize: 12,
-            color: colors.onSurfaceVariant,
-          ),
-        ),
-        const SizedBox(height: 4),
-        DecoratedBox(
-          decoration: BoxDecoration(
-            color: colors.surface,
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: colors.outlineVariant),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-            child: TextField(
-              controller: _titleCtrl,
-            ),
-          ),
-        ),
-        const SizedBox(height: 10),
-        Text(
-          s.tr('ext.notes.field_content', '内容'),
-          style: TextStyle(
-            fontSize: 12,
-            color: colors.onSurfaceVariant,
-          ),
-        ),
-        const SizedBox(height: 4),
-        DecoratedBox(
-          decoration: BoxDecoration(
-            color: colors.surface,
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: colors.outlineVariant),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-            child: TextField(
-              controller: _contentCtrl,
-              autofocus: true,
-              minLines: 3,
-              maxLines: 6,
-            ),
-          ),
-        ),
-        const SizedBox(height: 14),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.end,
+    return ListenableBuilder(
+      listenable: s,
+      builder: (BuildContext context, Widget? _) {
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            TextButton(
-              onPressed: _saving ? null : () => Navigator.of(context).pop(),
-              child: Text(s.tr('ext.notes.cancel', '取消')),
+            Text(
+              s.tr('ext.notes.field_title', '标题（可选）'),
+              style: TextStyle(
+                fontSize: 12,
+                color: colors.onSurfaceVariant,
+              ),
             ),
-            const SizedBox(width: 8),
-            FilledButton(
-              onPressed: _saving ? null : _submit,
-              child: Text(s.tr('ext.notes.save', '保存')),
+            const SizedBox(height: 4),
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: colors.surface,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: colors.outlineVariant),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                child: TextField(
+                  controller: _titleCtrl,
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),
+            Text(
+              s.tr('ext.notes.field_content', '内容'),
+              style: TextStyle(
+                fontSize: 12,
+                color: colors.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(height: 4),
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: colors.surface,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: colors.outlineVariant),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                child: TextField(
+                  controller: _contentCtrl,
+                  autofocus: true,
+                  minLines: 3,
+                  maxLines: 6,
+                ),
+              ),
+            ),
+            const SizedBox(height: 14),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: <Widget>[
+                TextButton(
+                  onPressed: _saving ? null : () => Navigator.of(context).pop(),
+                  child: Text(s.tr('ext.notes.cancel', '取消')),
+                ),
+                const SizedBox(width: 8),
+                FilledButton(
+                  onPressed: _saving ? null : _submit,
+                  child: Text(s.tr('ext.notes.save', '保存')),
+                ),
+              ],
             ),
           ],
-        ),
-      ],
+        );
+      },
     );
   }
 }

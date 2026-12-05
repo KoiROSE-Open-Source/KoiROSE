@@ -233,6 +233,7 @@ class RoseSearchField extends StatelessWidget {
     this.onSubmitted,
     this.onClear,
     this.autofocus = false,
+    this.focusNode,
   });
 
   final TextEditingController controller;
@@ -241,6 +242,7 @@ class RoseSearchField extends StatelessWidget {
   final ValueChanged<String>? onSubmitted;
   final VoidCallback? onClear;
   final bool autofocus;
+  final FocusNode? focusNode;
 
   @override
   Widget build(BuildContext context) {
@@ -250,6 +252,7 @@ class RoseSearchField extends StatelessWidget {
       builder: (context, value, _) {
         return TextField(
           controller: controller,
+          focusNode: focusNode,
           autofocus: autofocus,
           onChanged: onChanged,
           onSubmitted: onSubmitted,
@@ -458,6 +461,8 @@ class RoseInlineActionField extends StatelessWidget {
     required this.actionLabel,
     required this.onAction,
     this.busy = false,
+    this.autofocus = false,
+    this.focusNode,
   });
 
   final TextEditingController controller;
@@ -465,6 +470,8 @@ class RoseInlineActionField extends StatelessWidget {
   final String actionLabel;
   final VoidCallback onAction;
   final bool busy;
+  final bool autofocus;
+  final FocusNode? focusNode;
 
   @override
   Widget build(BuildContext context) {
@@ -473,6 +480,8 @@ class RoseInlineActionField extends StatelessWidget {
         Expanded(
           child: TextField(
             controller: controller,
+            focusNode: focusNode,
+            autofocus: autofocus,
             onSubmitted: (_) {
               if (!busy) onAction();
             },

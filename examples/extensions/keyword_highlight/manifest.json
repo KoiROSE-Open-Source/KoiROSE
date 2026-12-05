@@ -13,7 +13,7 @@
   "netHosts": [],
   "contributes": {
     "pipelines": ["event"],
-    "slots": ["message.body", "palette.commands", "message.actions", "shortcuts"],
+    "slots": ["message.body", "palette.commands", "message.actions", "shortcuts", "locales"],
     "commands": ["添加关键词", "暂停高亮"]
   },
   "settings": [
@@ -25,5 +25,57 @@
     { "type": "toggle", "key": "sound", "title": "命中时播放提示音", "subtitle": "遵循“通知与声音”里的免打扰时段", "section": "显示与提醒", "default": false },
     { "type": "toggle", "key": "notify", "title": "命中时发送系统通知", "subtitle": "应用在后台时才会弹出", "section": "显示与提醒", "default": false },
     { "type": "shortcut", "key": "toggleKey", "title": "暂停或恢复高亮", "section": "快捷键", "command": "highlight.toggle", "default": "Ctrl+Shift+H" }
-  ]
+  ],
+  "locales": {
+    "zh_TW": {
+      "关键词高亮": "關鍵詞高亮",
+      "命中关键词的消息加底色，并可自动回复预设内容。": "命中關鍵詞的訊息加上底色，並可自動回覆預設內容。",
+      "示例作者": "範例作者",
+      "添加关键词": "新增關鍵詞",
+      "暂停高亮": "暫停高亮",
+      "将新的词语加入关键词高亮列表": "將新的詞彙加入關鍵詞高亮清單",
+      "暂停或恢复关键词高亮": "暫停或恢復關鍵詞高亮",
+      "把选中的词加入关键词": "把選中的詞加入關鍵詞",
+      "关键词": "關鍵詞",
+      "匹配范围": "比對範圍",
+      "在哪些会话里查找关键词": "在哪些對話中搜尋關鍵詞",
+      "仅房间": "僅房間",
+      "房间与私聊": "房間與私聊",
+      "显示与提醒": "顯示與提醒",
+      "高亮底色": "高亮底色",
+      "同时加粗发送者昵称": "同時加粗傳送者暱稱",
+      "让命中的消息在快速滚动时更容易看到": "讓命中的訊息在快速捲動時更容易看見",
+      "命中时播放提示音": "命中時播放提示音",
+      "遵循“通知与声音”里的免打扰时段": "遵循「通知與聲音」裡的勿擾時段",
+      "命中时发送系统通知": "命中時傳送系統通知",
+      "应用在后台时才会弹出": "應用程式在背景時才會彈出",
+      "快捷键": "快速鍵",
+      "暂停或恢复高亮": "暫停或恢復高亮"
+    },
+    "en_US": {
+      "关键词高亮": "Keyword Highlight",
+      "命中关键词的消息加底色，并可自动回复预设内容。": "Highlight messages matching keywords and optionally auto-reply with preset text.",
+      "示例作者": "Example Author",
+      "添加关键词": "Add Keyword",
+      "暂停高亮": "Pause Highlight",
+      "将新的词语加入关键词高亮列表": "Add a new word to the highlight list",
+      "暂停或恢复关键词高亮": "Pause or resume keyword highlighting",
+      "把选中的词加入关键词": "Add Selected Word to Keywords",
+      "关键词": "Keywords",
+      "匹配范围": "Match Scope",
+      "在哪些会话里查找关键词": "Conversations to search for keywords",
+      "仅房间": "Room Only",
+      "房间与私聊": "Room & Direct",
+      "显示与提醒": "Display & Alerts",
+      "高亮底色": "Highlight Tint",
+      "同时加粗发送者昵称": "Bold Sender Nickname",
+      "让命中的消息在快速滚动时更容易看到": "Makes matched messages stand out during fast scrolling",
+      "命中时播放提示音": "Play Sound on Match",
+      "遵循“通知与声音”里的免打扰时段": "Respects Do Not Disturb hours in Notifications & Sound",
+      "命中时发送系统通知": "Send System Notification on Match",
+      "应用在后台时才会弹出": "Only shown when the app is in the background",
+      "快捷键": "Shortcuts",
+      "暂停或恢复高亮": "Toggle Keyword Highlight"
+    }
+  }
 }

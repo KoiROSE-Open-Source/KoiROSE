@@ -14,7 +14,11 @@ enum RosePermission {
   clipboard('clipboard.write', '写入剪贴板', '能把文本复制到剪贴板。'),
   clipboardRead('clipboard.read', '读取剪贴板', '在你触发它的命令时，读取剪贴板里的文本。'),
   wireRead('wire.read', '读取原始协议帧', '能看到客户端与服务器之间的全部原始数据，登录数据除外。'),
-  wireWrite('wire.write', '发送原始协议帧', '能直接向服务器发送任意指令。请只授予你完全信任的扩展。');
+  wireWrite('wire.write', '发送原始协议帧', '能直接向服务器发送任意指令。请只授予你完全信任的扩展。'),
+  eventIntercept('event.intercept', '拦截与改写收到的事件',
+      '能在客户端处理之前拦下或改写收到的消息与事件，例如隐藏一条消息或改动它的内容。'),
+  uiDecorate('ui.decorate', '改变应用界面',
+      '能包裹或替换它声明的界面区域，或在整个应用上方显示叠层。');
 
   const RosePermission(this.key, this.label, this.explanation);
 
@@ -28,7 +32,9 @@ enum RosePermission {
       this == messageIntercept ||
       this == wireRead ||
       this == wireWrite ||
-      this == mediaControl;
+      this == mediaControl ||
+      this == eventIntercept ||
+      this == uiDecorate;
 
   static final Map<String, RosePermission> _byKey = {
     for (final p in values) p.key: p,

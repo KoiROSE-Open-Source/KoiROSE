@@ -30,8 +30,96 @@ class KeywordHighlightPlugin implements RosePlugin {
   bool _notifyEnabled = false;
   bool _paused = false;
 
+  String _tr(
+    RoseContext ctx,
+    String key,
+    String fallback, [
+    Map<String, String>? params,
+  ]) {
+    final val = ctx.host.i18n.tr(key, params);
+    if (val.isNotEmpty && val != key) return val;
+    var out = fallback;
+    if (params != null) {
+      params.forEach((String k, String v) {
+        out = out.replaceAll('{$k}', v);
+      });
+    }
+    return out;
+  }
+
   @override
   void activate(RoseContext ctx) {
+    // 0. 注册三语词条包，支持中/繁/英即时切换。
+    ctx.slots.add(
+      Slots.locales,
+      const LocalePackContribution(
+        localeCode: 'zh_CN',
+        strings: <String, String>{
+          'ext.highlight.some_user': '某位用户',
+          'ext.highlight.notify_title': '命中关键词：{word}',
+          'ext.highlight.paused': '已暂停关键词高亮',
+          'ext.highlight.resumed': '已恢复关键词高亮',
+          'ext.highlight.no_word': '消息里没有可添加的词语',
+          'ext.highlight.exists': '关键词已存在：{word}',
+          'ext.highlight.limit': '最多只能添加 50 个关键词',
+          'ext.highlight.added': '已添加关键词：{word}',
+          'ext.highlight.modal_title': '添加关键词',
+          'ext.highlight.modal_hint': '输入要高亮的关键词',
+          'ext.highlight.modal_action': '添加',
+          '把选中的词加入关键词': '把选中的词加入关键词',
+          '将新的词语加入关键词高亮列表': '将新的词语加入关键词高亮列表',
+          '暂停或恢复关键词高亮': '暂停或恢复关键词高亮',
+          '暂停或恢复高亮': '暂停或恢复高亮',
+        },
+      ),
+    );
+    ctx.slots.add(
+      Slots.locales,
+      const LocalePackContribution(
+        localeCode: 'zh_TW',
+        strings: <String, String>{
+          'ext.highlight.some_user': '某位使用者',
+          'ext.highlight.notify_title': '命中關鍵詞：{word}',
+          'ext.highlight.paused': '已暫停關鍵詞高亮',
+          'ext.highlight.resumed': '已恢復關鍵詞高亮',
+          'ext.highlight.no_word': '訊息裡沒有可新增的詞彙',
+          'ext.highlight.exists': '關鍵詞已存在：{word}',
+          'ext.highlight.limit': '最多只能新增 50 個關鍵詞',
+          'ext.highlight.added': '已新增關鍵詞：{word}',
+          'ext.highlight.modal_title': '新增關鍵詞',
+          'ext.highlight.modal_hint': '輸入要高亮的關鍵詞',
+          'ext.highlight.modal_action': '新增',
+          '把选中的词加入关键词': '把選中的詞加入關鍵詞',
+          '将新的词语加入关键词高亮列表': '將新的詞彙加入關鍵詞高亮清單',
+          '暂停或恢复关键词高亮': '暫停或恢復關鍵詞高亮',
+          '暂停或恢复高亮': '暫停或恢復高亮',
+        },
+      ),
+    );
+    ctx.slots.add(
+      Slots.locales,
+      const LocalePackContribution(
+        localeCode: 'en_US',
+        strings: <String, String>{
+          'ext.highlight.some_user': 'Someone',
+          'ext.highlight.notify_title': 'Keyword matched: {word}',
+          'ext.highlight.paused': 'Keyword highlight paused',
+          'ext.highlight.resumed': 'Keyword highlight resumed',
+          'ext.highlight.no_word': 'No word found to add in this message',
+          'ext.highlight.exists': 'Keyword already exists: {word}',
+          'ext.highlight.limit': 'You can add up to 50 keywords',
+          'ext.highlight.added': 'Added keyword: {word}',
+          'ext.highlight.modal_title': 'Add Keyword',
+          'ext.highlight.modal_hint': 'Enter keyword to highlight',
+          'ext.highlight.modal_action': 'Add',
+          '把选中的词加入关键词': 'Add Selected Word to Keywords',
+          '将新的词语加入关键词高亮列表': 'Add a new word to the highlight list',
+          '暂停或恢复关键词高亮': 'Pause or resume keyword highlighting',
+          '暂停或恢复高亮': 'Toggle Keyword Highlight',
+        },
+      ),
+    );
+
     // 1. 启动时从声明式设置与私有存储恢复状态。
     _reloadSettings(ctx.settings);
     _paused = ctx.host.storage.get('paused') == true;
@@ -60,7 +148,9 @@ class KeywordHighlightPlugin implements RosePlugin {
         if (matched == null) return event;
 
         final isSelf = data['isSelf'] == true;
-        final senderName = (data['senderName'] ?? '某位用户').toString();
+        final senderName = (data['senderName'] ??
+                _tr(ctx, 'ext.highlight.some_user', '某位用户'))
+            .toString();
 
         // 记录命中次数到扩展私有存储（host.storage）。
         final prevCount = ctx.host.storage.get('hitCount');
@@ -73,7 +163,12 @@ class KeywordHighlightPlugin implements RosePlugin {
         // 若开启了“命中时发送系统通知”，调用 host.ui.notify（受宿主限流保护）。
         if (_notifyEnabled && !isSelf) {
           ctx.host.ui.notify(
-            title: '命中关键词：$matched',
+            title: _tr(
+              ctx,
+              'ext.highlight.notify_title',
+              '命中关键词：{word}',
+              <String, String>{'word': matched},
+            ),
             body: '$senderName：$text',
           );
         }
@@ -174,7 +269,11 @@ class KeywordHighlightPlugin implements RosePlugin {
         run: (RoseCommandContext c) async {
           _paused = !_paused;
           await ctx.host.storage.set('paused', _paused);
-          ctx.host.ui.toast(_paused ? '已暂停关键词高亮' : '已恢复关键词高亮');
+          ctx.host.ui.toast(
+            _paused
+                ? _tr(ctx, 'ext.highlight.paused', '已暂停关键词高亮')
+                : _tr(ctx, 'ext.highlight.resumed', '已恢复关键词高亮'),
+          );
         },
       ),
     );
@@ -190,7 +289,9 @@ class KeywordHighlightPlugin implements RosePlugin {
         run: (RoseCommandContext c, RoseMessageRef msg) async {
           final word = _extractCandidateWord(msg.text);
           if (word.isEmpty) {
-            ctx.host.ui.toast('消息里没有可添加的词语');
+            ctx.host.ui.toast(
+              _tr(ctx, 'ext.highlight.no_word', '消息里没有可添加的词语'),
+            );
             return;
           }
           await _appendKeyword(ctx, word);
@@ -283,34 +384,50 @@ class KeywordHighlightPlugin implements RosePlugin {
     final current = List<String>.from(_keywords);
     for (var i = 0; i < current.length; i++) {
       if (current[i].toLowerCase() == word.toLowerCase()) {
-        ctx.host.ui.toast('关键词已存在：$word');
+        ctx.host.ui.toast(
+          _tr(
+            ctx,
+            'ext.highlight.exists',
+            '关键词已存在：{word}',
+            <String, String>{'word': word},
+          ),
+        );
         return;
       }
     }
     if (current.length >= 50) {
-      ctx.host.ui.toast('最多只能添加 50 个关键词');
+      ctx.host.ui.toast(
+        _tr(ctx, 'ext.highlight.limit', '最多只能添加 50 个关键词'),
+      );
       return;
     }
 
     current.add(word);
     await ctx.settings.set('keywords', current);
     _keywords = current;
-    ctx.host.ui.toast('已添加关键词：$word');
+    ctx.host.ui.toast(
+      _tr(
+        ctx,
+        'ext.highlight.added',
+        '已添加关键词：{word}',
+        <String, String>{'word': word},
+      ),
+    );
   }
 
   Future<void> _showAddKeywordModal(RoseContext ctx, BuildContext context) async {
     final controller = TextEditingController();
     await ctx.host.ui.showModal(
       context,
-      title: '添加关键词',
+      title: _tr(ctx, 'ext.highlight.modal_title', '添加关键词'),
       maxDialogWidth: 420,
       builder: (BuildContext modalCtx) {
         return Padding(
           padding: const EdgeInsets.all(16),
           child: RoseInlineActionField(
             controller: controller,
-            hintText: '输入要高亮的关键词',
-            actionLabel: '添加',
+            hintText: _tr(ctx, 'ext.highlight.modal_hint', '输入要高亮的关键词'),
+            actionLabel: _tr(ctx, 'ext.highlight.modal_action', '添加'),
             onAction: () async {
               final text = controller.text.trim();
               if (text.isEmpty) return;

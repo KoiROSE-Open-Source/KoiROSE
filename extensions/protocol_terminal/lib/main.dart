@@ -41,6 +41,17 @@ class ProtocolTerminalStore extends ChangeNotifier {
     _ctx = ctx;
   }
 
+  void onLocaleChanged() {
+    _notify();
+  }
+
+  String tr(String key, String fallback) {
+    final ctx = _ctx;
+    if (ctx == null) return fallback;
+    final val = ctx.host.i18n.tr(key);
+    return (val.isEmpty || val == key) ? fallback : val;
+  }
+
   void detach() {
     _ctx = null;
     _pendingTerminalTx = null;
@@ -77,7 +88,9 @@ class ProtocolTerminalStore extends ChangeNotifier {
     final trimmed = raw.trim();
     if (ctx == null || trimmed.isEmpty) return false;
     if (trimmed.startsWith('*')) {
-      ctx.host.ui.toast('安全限制：不允许通过协议终端发送登录帧');
+      ctx.host.ui.toast(
+        tr('ext.terminal.login_blocked', '安全限制：不允许通过协议终端发送登录帧'),
+      );
       return false;
     }
     _pendingTerminalTx = trimmed;
@@ -97,7 +110,7 @@ class ProtocolTerminalStore extends ChangeNotifier {
     } catch (e) {
       final errText = e.toString();
       _pendingTerminalTx = null;
-      ctx.host.ui.toast('发送失败：$errText');
+      ctx.host.ui.toast('${tr('ext.terminal.send_failed', '发送失败')}：$errText');
       return false;
     }
   }
@@ -166,6 +179,63 @@ class ProtocolTerminalPlugin implements RosePlugin {
   @override
   void activate(RoseContext ctx) {
     final store = ProtocolTerminalStore()..attach(ctx);
+
+    ctx.listen(ctx.host.i18n.changes, (String _) {
+      store.onLocaleChanged();
+    });
+
+    ctx.slots.add(
+      Slots.locales,
+      const LocalePackContribution(
+        localeCode: 'zh_CN',
+        strings: <String, String>{
+          'ext.terminal.heading': '协议指令终端',
+          'ext.terminal.echo_only': '只看指令回显',
+          'ext.terminal.clear': '清空日志',
+          'ext.terminal.hint': '原生协议帧',
+          'ext.terminal.send': '发送',
+          'ext.terminal.login_blocked': '安全限制：不允许通过协议终端发送登录帧',
+          'ext.terminal.send_failed': '发送失败',
+          '高级 · 协议终端': '高级 · 协议终端',
+          '原生协议帧发送器': '原生协议帧发送器',
+        },
+      ),
+    );
+    ctx.slots.add(
+      Slots.locales,
+      const LocalePackContribution(
+        localeCode: 'zh_TW',
+        strings: <String, String>{
+          'ext.terminal.heading': '協定指令終端',
+          'ext.terminal.echo_only': '僅看指令回顯',
+          'ext.terminal.clear': '清空日誌',
+          'ext.terminal.hint': '原生協定幀',
+          'ext.terminal.send': '傳送',
+          'ext.terminal.login_blocked': '安全限制：不允許透過協定終端傳送登入幀',
+          'ext.terminal.send_failed': '傳送失敗',
+          '高级 · 协议终端': '進階 · 協定終端',
+          '原生协议帧发送器': '原生協定幀傳送器',
+        },
+      ),
+    );
+    ctx.slots.add(
+      Slots.locales,
+      const LocalePackContribution(
+        localeCode: 'en_US',
+        strings: <String, String>{
+          'ext.terminal.heading': 'Protocol Command Terminal',
+          'ext.terminal.echo_only': 'Echo Only',
+          'ext.terminal.clear': 'Clear Logs',
+          'ext.terminal.hint': 'Raw protocol frame',
+          'ext.terminal.send': 'Send',
+          'ext.terminal.login_blocked':
+              'Security restriction: login frames cannot be sent via Protocol Terminal',
+          'ext.terminal.send_failed': 'Send failed',
+          '高级 · 协议终端': 'Advanced · Protocol Terminal',
+          '原生协议帧发送器': 'Raw protocol frame sender',
+        },
+      ),
+    );
 
     ctx.pipelines.wireIn(const <String>[''], (String frame) {
       store.recordWireIn(frame);
@@ -273,7 +343,7 @@ class _ProtocolTerminalViewState extends State<_ProtocolTerminalView> {
                   children: <Widget>[
                     Expanded(
                       child: Text(
-                        '协议指令终端',
+                        widget.store.tr('ext.terminal.heading', '协议指令终端'),
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
@@ -282,7 +352,9 @@ class _ProtocolTerminalViewState extends State<_ProtocolTerminalView> {
                       ),
                     ),
                     FilterChip(
-                      label: const Text('只看指令回显'),
+                      label: Text(
+                        widget.store.tr('ext.terminal.echo_only', '只看指令回显'),
+                      ),
                       selected: _echoOnly,
                       onSelected: (bool v) {
                         setState(() {
@@ -294,7 +366,9 @@ class _ProtocolTerminalViewState extends State<_ProtocolTerminalView> {
                       const SizedBox(width: 8),
                       TextButton(
                         onPressed: widget.store.clearLogs,
-                        child: const Text('清空日志'),
+                        child: Text(
+                          widget.store.tr('ext.terminal.clear', '清空日志'),
+                        ),
                       ),
                     ],
                   ],
@@ -302,8 +376,8 @@ class _ProtocolTerminalViewState extends State<_ProtocolTerminalView> {
                 const SizedBox(height: 12),
                 RoseInlineActionField(
                   controller: _inputCtrl,
-                  hintText: '原生协议帧',
-                  actionLabel: '发送',
+                  hintText: widget.store.tr('ext.terminal.hint', '原生协议帧'),
+                  actionLabel: widget.store.tr('ext.terminal.send', '发送'),
                   onAction: _submit,
                 ),
                 if (lines.isNotEmpty) ...<Widget>[

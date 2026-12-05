@@ -18,5 +18,15 @@
     ],
     "commands": []
   },
-  "settings": []
+  "settings": [],
+  "locales": {
+    "zh_TW": {
+      "快捷便签": "快捷便籤",
+      "输入框工具格中的随身便签": "輸入框工具格中的隨身便籤"
+    },
+    "en_US": {
+      "快捷便签": "Quick Notes",
+      "输入框工具格中的随身便签": "Handy sticky notes inside the composer tools drawer"
+    }
+  }
 }

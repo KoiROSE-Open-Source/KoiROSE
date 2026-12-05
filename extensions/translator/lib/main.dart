@@ -28,6 +28,11 @@ class TranslatorStore extends ChangeNotifier {
     _loadCacheFromStorage(ctx.host.storage);
   }
 
+  /// Rebuilds the UI after a host value it shows changed (locale, privacy).
+  void onHostChanged() {
+    _notify();
+  }
+
   void detach() {
     _ctx = null;
     _messageTranslations.clear();
@@ -62,6 +67,21 @@ class TranslatorStore extends ChangeNotifier {
     }
     _ctx?.host.ui.toast(tr('ext.translator.unavailable', '翻译服务暂时不可用'));
     return null;
+  }
+
+  /// Whether the user allows sending text to the public MyMemory service when
+  /// the IIROSE endpoint fails.
+  ///
+  /// The choice belongs to the host's privacy settings, so it is read on every
+  /// request instead of being cached. A revoked host reads as not allowed.
+  bool get publicFallbackAllowed {
+    final ctx = _ctx;
+    if (ctx == null) return false;
+    try {
+      return ctx.host.privacy.allowPublicTranslationFallback;
+    } catch (_) {
+      return false;
+    }
   }
 
   Future<String?> translateText(
@@ -106,8 +126,8 @@ class TranslatorStore extends ChangeNotifier {
       }
     } catch (_) {}
 
-    // 2. 降级到 MyMemory 公共接口
-    if (result == null) {
+    // 2. 宿主隐私设置允许时才降级到 MyMemory 公共接口：它会把原文交给第三方。
+    if (result == null && publicFallbackAllowed) {
       try {
         final hasCjk = _containsCjk(clean);
         final from = sourceLang ?? (hasCjk ? 'zh-CN' : 'en');
@@ -256,13 +276,24 @@ class TranslatorPlugin implements RosePlugin {
   PluginManifest get manifest => const PluginManifest(
         id: 'imw.translator',
         name: '翻译',
-        version: '1.0.0',
-        api: '^1.0.0',
+        version: '1.1.0',
+        api: '^1.1.0',
       );
 
   @override
   void activate(RoseContext ctx) {
     final store = TranslatorStore()..attach(ctx);
+
+    ctx.listen(ctx.host.i18n.changes, (String _) {
+      store.onHostChanged();
+    });
+    // 公共翻译回退由宿主“设置 · 隐私”统一决定；变化时刷新工具页上的说明。
+    ctx.listen(
+      ctx.host.privacy.allowPublicTranslationFallbackChanges,
+      (bool _) {
+        store.onHostChanged();
+      },
+    );
 
     // 贡献三语词条，便于随宿主语言切换自动同步翻译扩展自身文案。
     ctx.slots.add(
@@ -283,6 +314,11 @@ class TranslatorPlugin implements RosePlugin {
           'ext.translator.to_en': '译为英文',
           'ext.translator.to_ja': '译为日文',
           'ext.translator.to_ko': '译为韩文',
+          'ext.translator.public_fallback_on':
+              '蔷薇翻译不可用时会把文本发送给第三方服务 MyMemory，可在“设置 · 隐私”中关闭',
+          'ext.translator.public_fallback_off':
+              '蔷薇翻译不可用时不会改用第三方翻译服务，可在“设置 · 隐私”中开启',
+          '中 / 英 / 日 / 韩': '中 / 英 / 日 / 韩',
         },
       ),
     );
@@ -304,6 +340,12 @@ class TranslatorPlugin implements RosePlugin {
           'ext.translator.to_en': '譯為英文',
           'ext.translator.to_ja': '譯為日文',
           'ext.translator.to_ko': '譯為韓文',
+          'ext.translator.public_fallback_on':
+              '薔薇翻譯無法使用時會把文字傳送給第三方服務 MyMemory，可在「設定 · 隱私」中關閉',
+          'ext.translator.public_fallback_off':
+              '薔薇翻譯無法使用時不會改用第三方翻譯服務，可在「設定 · 隱私」中開啟',
+          '翻译': '翻譯',
+          '中 / 英 / 日 / 韩': '中 / 英 / 日 / 韓',
         },
       ),
     );
@@ -326,6 +368,14 @@ class TranslatorPlugin implements RosePlugin {
           'ext.translator.to_en': 'English',
           'ext.translator.to_ja': 'Japanese',
           'ext.translator.to_ko': 'Korean',
+          'ext.translator.public_fallback_on':
+              'When IIROSE translation is unavailable, the text is sent to the '
+              'third-party MyMemory service. Change this in Settings · Privacy.',
+          'ext.translator.public_fallback_off':
+              'When IIROSE translation is unavailable, no third-party service '
+              'is used. Change this in Settings · Privacy.',
+          '翻译': 'Translate',
+          '中 / 英 / 日 / 韩': 'ZH / EN / JA / KO',
         },
       ),
     );
@@ -498,141 +548,164 @@ class _TranslatorToolViewState extends State<_TranslatorToolView> {
     final colors = RoseTheme.colorsOf(context);
     final s = widget.store;
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: colors.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: colors.outlineVariant),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            Text(
-              s.tr('ext.translator.title', '翻译'),
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-                color: colors.onSurface,
-              ),
-            ),
-            const SizedBox(height: 12),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
+    return ListenableBuilder(
+      listenable: s,
+      builder: (BuildContext context, Widget? _) {
+        return DecoratedBox(
+          decoration: BoxDecoration(
+            color: colors.surfaceContainerLow,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: colors.outlineVariant),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
-                _langChip('zh', 'ext.translator.to_zh', '译为中文'),
-                _langChip('en', 'ext.translator.to_en', '译为英文'),
-                _langChip('ja', 'ext.translator.to_ja', '译为日文'),
-                _langChip('ko', 'ext.translator.to_ko', '译为韩文'),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Text(
-              s.tr('ext.translator.input_label', '待翻译文本'),
-              style: TextStyle(
-                fontSize: 12,
-                color: colors.onSurfaceVariant,
-              ),
-            ),
-            const SizedBox(height: 6),
-            DecoratedBox(
-              decoration: BoxDecoration(
-                color: colors.surface,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: colors.outlineVariant),
-              ),
-              child: Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                child: TextField(
-                  controller: _inputCtrl,
-                  minLines: 3,
-                  maxLines: 6,
+                Text(
+                  s.tr('ext.translator.title', '翻译'),
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: colors.onSurface,
+                  ),
                 ),
-              ),
-            ),
-            const SizedBox(height: 12),
-            Align(
-              alignment: Alignment.centerRight,
-              child: FilledButton(
-                onPressed: _busy ? null : _runTranslate,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
                   children: <Widget>[
-                    if (_busy)
-                      const SizedBox(
-                        width: 14,
-                        height: 14,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    else
-                      const Icon(RoseIcons.translate, size: 16),
-                    const SizedBox(width: 6),
-                    Text(s.tr('ext.translator.run', '翻译')),
+                    _langChip('zh', 'ext.translator.to_zh', '译为中文'),
+                    _langChip('en', 'ext.translator.to_en', '译为英文'),
+                    _langChip('ja', 'ext.translator.to_ja', '译为日文'),
+                    _langChip('ko', 'ext.translator.to_ko', '译为韩文'),
                   ],
                 ),
-              ),
-            ),
-            if (_result != null) ...<Widget>[
-              const SizedBox(height: 12),
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  color: colors.secondaryContainer,
-                  borderRadius: BorderRadius.circular(12),
+                const SizedBox(height: 12),
+                Text(
+                  s.tr('ext.translator.input_label', '待翻译文本'),
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: colors.onSurfaceVariant,
+                  ),
                 ),
-                child: Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: <Widget>[
-                      Text(
-                        _result!,
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: colors.onSecondaryContainer,
+                const SizedBox(height: 6),
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: colors.surface,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: colors.outlineVariant),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 6,
+                    ),
+                    child: TextField(
+                      controller: _inputCtrl,
+                      minLines: 3,
+                      maxLines: 6,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  s.publicFallbackAllowed
+                      ? s.tr(
+                          'ext.translator.public_fallback_on',
+                          '蔷薇翻译不可用时会把文本发送给第三方服务 MyMemory，可在“设置 · 隐私”中关闭',
+                        )
+                      : s.tr(
+                          'ext.translator.public_fallback_off',
+                          '蔷薇翻译不可用时不会改用第三方翻译服务，可在“设置 · 隐私”中开启',
                         ),
-                      ),
-                      const SizedBox(height: 8),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.end,
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: FilledButton(
+                    onPressed: _busy ? null : _runTranslate,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        if (_busy)
+                          const SizedBox(
+                            width: 14,
+                            height: 14,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        else
+                          const Icon(RoseIcons.translate, size: 16),
+                        const SizedBox(width: 6),
+                        Text(s.tr('ext.translator.run', '翻译')),
+                      ],
+                    ),
+                  ),
+                ),
+                if (_result != null) ...<Widget>[
+                  const SizedBox(height: 12),
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: colors.secondaryContainer,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: <Widget>[
-                          TextButton(
-                            onPressed: () => s.copyResult(_result!),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: <Widget>[
-                                const Icon(RoseIcons.copy, size: 15),
-                                const SizedBox(width: 4),
-                                Text(s.tr('ext.translator.copy', '复制')),
-                              ],
+                          Text(
+                            _result!,
+                            style: TextStyle(
+                              fontSize: 14,
+                              color: colors.onSecondaryContainer,
                             ),
                           ),
-                          const SizedBox(width: 6),
-                          TextButton(
-                            onPressed: () => s.sendResultToPublic(_result!),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: <Widget>[
-                                const Icon(RoseIcons.send, size: 15),
-                                const SizedBox(width: 4),
-                                Text(
-                                  s.tr('ext.translator.send_public', '发往公聊'),
+                          const SizedBox(height: 8),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.end,
+                            children: <Widget>[
+                              TextButton(
+                                onPressed: () => s.copyResult(_result!),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: <Widget>[
+                                    const Icon(RoseIcons.copy, size: 15),
+                                    const SizedBox(width: 4),
+                                    Text(s.tr('ext.translator.copy', '复制')),
+                                  ],
                                 ),
-                              ],
-                            ),
+                              ),
+                              const SizedBox(width: 6),
+                              TextButton(
+                                onPressed: () => s.sendResultToPublic(_result!),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: <Widget>[
+                                    const Icon(RoseIcons.send, size: 15),
+                                    const SizedBox(width: 4),
+                                    Text(
+                                      s.tr('ext.translator.send_public', '发往公聊'),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
                           ),
                         ],
                       ),
-                    ],
+                    ),
                   ),
-                ),
-              ),
-            ],
-          ],
-        ),
-      ),
+                ],
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 }

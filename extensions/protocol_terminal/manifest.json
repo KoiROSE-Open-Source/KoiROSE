@@ -19,9 +19,24 @@
       "wire.out"
     ],
     "slots": [
-      "settings.pages"
+      "settings.pages",
+      "locales"
     ],
     "commands": []
   },
-  "settings": []
+  "settings": [],
+  "locales": {
+    "zh_TW": {
+      "协议终端": "協定終端",
+      "查看并发送原始协议帧": "檢視並傳送原始協定幀",
+      "高级 · 协议终端": "進階 · 協定終端",
+      "原生协议帧发送器": "原生協定幀傳送器"
+    },
+    "en_US": {
+      "协议终端": "Protocol Terminal",
+      "查看并发送原始协议帧": "Inspect and send raw protocol frames",
+      "高级 · 协议终端": "Advanced · Protocol Terminal",
+      "原生协议帧发送器": "Raw protocol frame sender"
+    }
+  }
 }

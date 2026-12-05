@@ -8,7 +8,7 @@ import 'models.dart';
 
 /// 扩展可见的宿主门面根接口，见 02-api.md 第 7 节。
 abstract interface class RoseHost {
-  static const String apiVersion = '1.0.0';
+  static const String apiVersion = '1.1.0';
 
   RoomHost get room;
   MessageHost get message;
@@ -20,6 +20,9 @@ abstract interface class RoseHost {
   UiHost get ui;
   WireHost get wire;
   I18nHost get i18n;
+
+  /// 自 1.1.0 起提供。
+  PrivacyHost get privacy;
 }
 
 /// 房间与连接状态门面（需要 `room.read`）。
@@ -256,4 +259,16 @@ abstract interface class I18nHost {
 
   /// 按键查找当前语言译文（支持 `{param}` 占位符插值，缺失时回退或返回原键）。
   String tr(String key, [Map<String, String>? params]);
+}
+
+/// 用户隐私偏好的只读门面（无需权限）。
+///
+/// 值由宿主“设置 · 隐私”里的开关决定，扩展只能读取，不能修改。
+abstract interface class PrivacyHost {
+  /// 蔷薇官方翻译不可用时，是否允许把待翻译的文本交给第三方公共翻译服务（如 MyMemory）。
+  /// 默认关闭。扩展应在每次发出这类请求前读取，而不是缓存激活时的值。
+  bool get allowPublicTranslationFallback;
+
+  /// [allowPublicTranslationFallback] 变化时推送新值。
+  Stream<bool> get allowPublicTranslationFallbackChanges;
 }
