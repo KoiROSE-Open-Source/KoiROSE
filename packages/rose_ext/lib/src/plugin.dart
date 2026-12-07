@@ -3,8 +3,10 @@ import 'dart:async';
 import 'contributions.dart';
 import 'disposable.dart';
 import 'events.dart';
+import 'hooks.dart';
 import 'manifest.dart';
 import 'models.dart';
+import 'platform.dart';
 import 'rose_host.dart';
 
 /// 扩展入口接口。内置扩展与第三方扩展实现同一接口。
@@ -108,4 +110,19 @@ abstract interface class RoseContext {
 
   /// 写入该扩展的日志，出现在详情页“运行状况”里。
   void log(String message, {RoseLogLevel level = RoseLogLevel.info});
+
+  /// 参与一个钩子，扩展停用时自动撤销。
+  ///
+  /// 钩子必须写在清单的 `contributes.hooks` 里，需要权限的还要已获授权。
+  /// 当前宿主或平台不提供这个钩子时返回空的 [Disposable]，并在运行状况里记一条提示。
+  Disposable hook<I, O>(Hook<I, O> hook, Middleware<I, O> middleware, {int order = 0});
+
+  /// 参数钩子的简写，等价于 `hook(t, (_, next) => value)`。
+  Disposable tune<T>(Hook<void, T> t, T value, {int order = 0});
+
+  /// 声明带缓存的钩子结果已经变化。[keys] 为空表示全部失效。
+  void invalidate(Hook<Object?, Object?> hook, [Iterable<Object> keys = const []]);
+
+  /// 扩展包里的资源。
+  RoseAssets get assets;
 }

@@ -1,0 +1,14 @@
+name: icon_theme
+description: KoiROSE 示例扩展：图标主题与主题色（SDK 1.2 显示钩子与扩展资源）。
+version: 1.0.0
+publish_to: none
+
+environment:
+  sdk: ^3.6.0
+  flutter: ">=3.27.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  rose_ext:
+    path: ../../../packages/rose_ext

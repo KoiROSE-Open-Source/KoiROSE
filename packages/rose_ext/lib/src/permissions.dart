@@ -18,7 +18,11 @@ enum RosePermission {
   eventIntercept('event.intercept', '拦截与改写收到的事件',
       '能在客户端处理之前拦下或改写收到的消息与事件，例如隐藏一条消息或改动它的内容。'),
   uiDecorate('ui.decorate', '改变应用界面',
-      '能包裹或替换它声明的界面区域，或在整个应用上方显示叠层。');
+      '能包裹或替换它声明的界面区域，或在整个应用上方显示叠层。'),
+  systemIntegrate('system.integrate', '与系统集成',
+      '能改变应用在窗口之外的样子，例如应用图标、角标、通知外观、托盘与系统快捷方式。'),
+  hostPatch('host.patch', '修改应用的系统级行为',
+      '能改变应用与系统的交互方式，例如通知栏播放信息、打开链接的方式，以及部分原生参数。');
 
   const RosePermission(this.key, this.label, this.explanation);
 
@@ -34,7 +38,9 @@ enum RosePermission {
       this == wireWrite ||
       this == mediaControl ||
       this == eventIntercept ||
-      this == uiDecorate;
+      this == uiDecorate ||
+      this == systemIntegrate ||
+      this == hostPatch;
 
   static final Map<String, RosePermission> _byKey = {
     for (final p in values) p.key: p,

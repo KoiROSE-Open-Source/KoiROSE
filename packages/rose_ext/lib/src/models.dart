@@ -25,6 +25,16 @@ final class RoseRoom {
         'name': name,
         'memberCount': memberCount,
       };
+
+  @override
+  bool operator ==(Object other) =>
+      other is RoseRoom &&
+      other.id == id &&
+      other.name == name &&
+      other.memberCount == memberCount;
+
+  @override
+  int get hashCode => Object.hash(id, name, memberCount);
 }
 
 /// 用户公开资料投影，不含任何凭据、密码哈希、应用锁或设备指纹。
@@ -47,6 +57,17 @@ final class RoseUser {
         'avatarUrl': avatarUrl,
         'color': color,
       };
+
+  @override
+  bool operator ==(Object other) =>
+      other is RoseUser &&
+      other.uid == uid &&
+      other.name == name &&
+      other.avatarUrl == avatarUrl &&
+      other.color == color;
+
+  @override
+  int get hashCode => Object.hash(uid, name, avatarUrl, color);
 }
 
 /// 消息的只读视图。

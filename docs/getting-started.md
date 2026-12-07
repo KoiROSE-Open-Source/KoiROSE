@@ -71,7 +71,7 @@ class HelloWorldPlugin implements RosePlugin {
 RosePlugin createPlugin() => HelloWorldPlugin();
 ```
 
-> **提示**：运行时客户端始终以压缩包内的 `manifest.json` 作为权威清单与权限依据；代码里的 `manifest` 属性仅作开发期静态标识。若扩展需要调用 `ctx.slots.wrap` / `replace` 或使用 `Slots.overlay`，请在 `manifest.json` 中同时声明 `"ui.decorate"` 权限及对应 `contributes.slots` 项；若需读取 `ctx.host.privacy`，请将 `"api"` 设为 `"^1.1.0"`。
+> **提示**：运行时客户端始终以压缩包内的 `manifest.json` 作为权威清单与权限依据；代码里的 `manifest` 属性仅作开发期静态标识。若扩展需要调用 `ctx.slots.wrap` / `replace` 或使用 `Slots.overlay`，请在 `manifest.json` 中同时声明 `"ui.decorate"` 权限及对应 `contributes.slots` 项；若需读取 `ctx.host.privacy`，请将 `"api"` 设为 `"^1.1.0"`；若需使用 SDK 1.2 的钩子（`ctx.hook` / `ctx.tune`）、打包资源（`ctx.assets`）或平台门面，请将 `"api"` 设为 `"^1.2.0"` 并在 `contributes.hooks` 中声明钩子。
 
 ## 4. 编译并打包 `.rosex`
 
@@ -111,6 +111,7 @@ dependencies:
 
 ## 下一步
 
-- 阅读 [清单、权限与声明式设置](manifest-and-settings.md) 了解如何声明权限与零代码配置页面。
+- 阅读 [清单、权限与声明式设置](manifest-and-settings.md) 了解如何声明权限、钩子与零代码配置页面。
+- 阅读 [SDK 1.2 钩子与平台层](hooks-and-platform.md) 学习用 `ctx.hook` / `ctx.tune` 扩展外观、菜单、通知、托盘与平台参数。
 - 阅读 [SDK API 与 UI 组件参考](api-reference.md) 查看全部管线、插槽与宿主能力。
-- 浏览 [`examples/extensions/keyword_highlight/`](../examples/extensions/keyword_highlight/) 查看完整示例。
+- 浏览 [`examples/extensions/user_notes/`](../examples/extensions/user_notes/)、[`icon_theme/`](../examples/extensions/icon_theme/)、[`device_fixes/`](../examples/extensions/device_fixes/) 与 [`keyword_highlight/`](../examples/extensions/keyword_highlight/) 查看完整示例。

@@ -181,12 +181,24 @@ final class PluginContributes {
   const PluginContributes({
     this.pipelines = const [],
     this.slots = const [],
+    this.hooks = const [],
     this.commands = const [],
   });
 
   final List<String> pipelines;
   final List<String> slots;
+
+  /// 用到的钩子名。名字末尾带 `?` 表示可选：当前宿主不提供时照常安装。
+  /// 需要权限的钩子还要在 `permissions` 里声明对应权限。
+  final List<String> hooks;
   final List<String> commands;
+
+  /// 去掉可选标记的钩子名。
+  Iterable<String> get hookNames =>
+      hooks.map((h) => h.endsWith('?') ? h.substring(0, h.length - 1) : h);
+
+  /// 必需的钩子名（不带可选标记）。
+  Iterable<String> get requiredHooks => hooks.where((h) => !h.endsWith('?'));
 
   factory PluginContributes.fromJson(Map<String, Object?> json) {
     return PluginContributes(
@@ -195,6 +207,9 @@ final class PluginContributes {
       ),
       slots: List<String>.unmodifiable(
         _optionalStringList(json, 'slots') ?? const <String>[],
+      ),
+      hooks: List<String>.unmodifiable(
+        _optionalStringList(json, 'hooks') ?? const <String>[],
       ),
       commands: List<String>.unmodifiable(
         _optionalStringList(json, 'commands') ?? const <String>[],
@@ -205,6 +220,7 @@ final class PluginContributes {
   Map<String, Object?> toJson() => {
         'pipelines': List<String>.of(pipelines),
         'slots': List<String>.of(slots),
+        if (hooks.isNotEmpty) 'hooks': List<String>.of(hooks),
         'commands': List<String>.of(commands),
       };
 }

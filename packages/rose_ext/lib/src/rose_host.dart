@@ -4,11 +4,13 @@ import 'dart:typed_data';
 import 'package:flutter/widgets.dart';
 
 import 'disposable.dart';
+import 'hooks.dart';
 import 'models.dart';
+import 'platform.dart';
 
 /// 扩展可见的宿主门面根接口，见 02-api.md 第 7 节。
 abstract interface class RoseHost {
-  static const String apiVersion = '1.1.0';
+  static const String apiVersion = '1.2.0';
 
   RoomHost get room;
   MessageHost get message;
@@ -23,6 +25,15 @@ abstract interface class RoseHost {
 
   /// 自 1.1.0 起提供。
   PrivacyHost get privacy;
+
+  /// 当前宿主在当前平台提供的全部钩子。自 1.2.0 起提供。
+  HookCatalog get hooks;
+
+  /// 设备信息。自 1.2.0 起提供。
+  DeviceHost get device;
+
+  /// 主动的系统操作。自 1.2.0 起提供。
+  SystemHost get system;
 }
 
 /// 房间与连接状态门面（需要 `room.read`）。
@@ -105,6 +116,18 @@ abstract interface class MediaBatchHandle implements Disposable {
 abstract interface class UserHost {
   RoseUser? get self;
   RoseUser? byUid(String uid);
+
+  /// 是否在线。自 1.2.0 起提供。
+  bool isOnline(String uid);
+
+  /// 按昵称或 uid 搜索已知用户，别名同样参与匹配。自 1.2.0 起提供。
+  List<RoseUser> search(String query, {int limit = 20});
+
+  /// 公开资料，走宿主 whois 缓存；查不到时返回 `null`。自 1.2.0 起提供。
+  Future<RoseUserProfile?> profile(String uid);
+
+  /// 上下线变化，推送 uid。自 1.2.0 起提供。
+  Stream<String> get presenceChanges;
 }
 
 /// 白名单 HTTPS 网络门面（需要 `net`）。
@@ -241,6 +264,15 @@ abstract interface class UiHost {
 
   /// 需要 `notify`。受速率限制。
   Future<void> notify({required String title, required String body});
+
+  /// 打开用户资料页。自 1.2.0 起提供。
+  void openProfile(String uid);
+
+  /// 打开与该用户的私聊。自 1.2.0 起提供。
+  void openPrivateChat(String uid);
+
+  /// 在当前输入框插入对该用户的提及（使用原昵称）。自 1.2.0 起提供。
+  void insertMention(String uid);
 }
 
 /// 原始协议帧发送门面。

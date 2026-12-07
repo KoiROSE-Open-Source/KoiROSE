@@ -1,0 +1,14 @@
+name: user_notes
+description: KoiROSE 示例扩展：备注名与笔记（SDK 1.2 钩子）。
+version: 1.0.0
+publish_to: none
+
+environment:
+  sdk: ^3.6.0
+  flutter: ">=3.27.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  rose_ext:
+    path: ../../../packages/rose_ext

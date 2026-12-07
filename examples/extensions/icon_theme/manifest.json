@@ -1,0 +1,14 @@
+{
+  "id": "example.icon_theme",
+  "name": "花瓣图标",
+  "version": "1.0.0",
+  "api": "^1.2.0",
+  "description": "把发送、提及、喜欢、收藏和花园换成一套花瓣风格的图标，并把默认主题色换成玫瑰红。",
+  "author": "示例作者",
+  "entry": "plugin.evc",
+  "permissions": ["ui.decorate"],
+  "netHosts": [],
+  "contributes": {
+    "hooks": ["look.icon", "look.theme"]
+  }
+}

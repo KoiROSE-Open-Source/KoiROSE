@@ -1,0 +1,14 @@
+{
+  "id": "example.user_notes",
+  "name": "备注",
+  "version": "1.0.0",
+  "api": "^1.2.0",
+  "description": "给其他用户起一个只在本机显示的备注名，并记一句笔记。",
+  "author": "示例作者",
+  "entry": "plugin.evc",
+  "permissions": ["ui.decorate"],
+  "netHosts": [],
+  "contributes": {
+    "hooks": ["look.user", "menu.user", "list.profileSections"]
+  }
+}

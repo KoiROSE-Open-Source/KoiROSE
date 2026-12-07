@@ -10,9 +10,9 @@
 
 ```text
 my-extension-1.0.0.rosex
-├── manifest.json     扩展清单（权威元信息与权限声明）
+├── manifest.json     扩展清单（权威元信息、权限与钩子声明）
 ├── plugin.evc        dart_eval 编译产物字节码
-└── assets/           可选静态资源（若扩展目录存在 assets/）
+└── assets/           可选静态资源（PNG/WebP ≤512KB 且 ≤1024px、TTF/OTF ≤4MB、音频/其他 ≤1MB）
 ```
 
 打包命令：
@@ -77,7 +77,8 @@ https://example.org/koirose/index.json#key=<base64url公钥>
 
 ## 3. 升级、来源隔离与回退规则
 
-- **新增权限与域名必经重新授权**：当新版本在 `manifest.json` 中新增了权限（如 `ui.decorate`、`event.intercept`）或 `netHosts` 白名单（通配符域名会醒目提示）时，即使策略为自动更新也会退化为「仅提醒」，升级前必须弹出授权框由用户确认。
+- **新增权限、域名与钩子必经重新授权**：当新版本在 `manifest.json` 中新增了权限（如 `ui.decorate`、`system.integrate`、`host.patch`、`event.intercept`）、`netHosts` 白名单（通配符域名会醒目提示）或需要权限的 1.2 钩子（`contributes.hooks`）时，即使策略为自动更新也会退化为「仅提醒」，升级前必须弹出授权框由用户确认。
+- **静态资源严格校验**：安装时会对 `assets/` 下所有文件按扩展名校验大小，并对 PNG / WebP 解析文件头校验分辨率，超限或格式不符将以 `invalidAsset` 拒绝安装。
 - **版本号递增与防降级**：修改权限或发布修复时请务必递增 `version`；客户端拒绝直接覆盖安装低于当前已安装版本的 `.rosex`（如需回退，应在扩展详情页使用「回退到上一个版本」）。
 - **来源隔离**：已从某个订阅源或本地文件安装的扩展，不允许由另一个来源的同 `id` 扩展包直接覆盖接管其授权与私有数据，必须先卸载后再从新来源安装。
 - **激活失败自动回滚**：通过订阅源更新扩展时，若新版本激活失败，宿主会自动回滚到上一个保留版本并将更新策略临时切换为「仅提醒」。

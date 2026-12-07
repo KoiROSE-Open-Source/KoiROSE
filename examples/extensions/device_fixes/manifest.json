@@ -1,0 +1,20 @@
+{
+  "id": "example.device_fixes",
+  "name": "机型修正",
+  "version": "1.0.0",
+  "api": "^1.2.0",
+  "description": "按机型调整安卓通知栏的播放信息与通知重要性。其他设备上什么都不做。",
+  "author": "示例作者",
+  "entry": "plugin.evc",
+  "permissions": ["host.patch"],
+  "netHosts": [],
+  "contributes": {
+    "hooks": [
+      "service.nowPlaying",
+      "tune.android.nowPlaying.artwork?",
+      "tune.android.nowPlaying.displayFields?",
+      "tune.android.nowPlaying.unknownDuration?",
+      "tune.android.notification.importance?"
+    ]
+  }
+}
