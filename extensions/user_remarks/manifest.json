@@ -1,0 +1,17 @@
+{
+  "id": "community.user-remarks",
+  "name": "用户昵称备注",
+  "version": "1.0.0",
+  "api": "^1.1.0",
+  "description": "按 UID 保存本机备注，在消息正文上方及备注管理面板显示。",
+  "author": "Community",
+  "icon": "label",
+  "entry": "plugin.evc",
+  "permissions": ["room.read", "user.read", "message.render", "clipboard.write"],
+  "netHosts": [],
+  "contributes": {
+    "pipelines": ["event"],
+    "slots": ["message.actions", "message.body", "palette.commands", "settings.pages"],
+    "commands": ["remarks.manage"]
+  }
+}
