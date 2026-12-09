@@ -71,7 +71,7 @@ class HelloWorldPlugin implements RosePlugin {
 RosePlugin createPlugin() => HelloWorldPlugin();
 ```
 
-> **提示**：运行时客户端始终以压缩包内的 `manifest.json` 作为权威清单与权限依据；代码里的 `manifest` 属性仅作开发期静态标识。若扩展需要调用 `ctx.slots.wrap` / `replace` 或使用 `Slots.overlay`，请在 `manifest.json` 中同时声明 `"ui.decorate"` 权限及对应 `contributes.slots` 项；若需读取 `ctx.host.privacy`，请将 `"api"` 设为 `"^1.1.0"`；若需使用 SDK 1.2 的钩子（`ctx.hook` / `ctx.tune`）、打包资源（`ctx.assets`）或平台门面，请将 `"api"` 设为 `"^1.2.0"` 并在 `contributes.hooks` 中声明钩子。
+> **提示**：运行时客户端始终以压缩包内的 `manifest.json` 作为权威清单与权限依据；代码里的 `manifest` 属性仅作开发期静态标识。若扩展需要调用 `ctx.slots.wrap` / `replace` 或使用 `Slots.overlay`，请在 `manifest.json` 中同时声明 `"ui.decorate"` 权限及对应 `contributes.slots` 项；若需读取 `ctx.host.privacy`，请将 `"api"` 设为 `"^1.1.0"`；若需使用 SDK 1.2 的钩子（`ctx.hook` / `ctx.tune`）、打包资源（`ctx.assets`）或平台门面，请将 `"api"` 设为 `"^1.2.0"` 并在 `contributes.hooks` 中声明钩子；若需使用 SDK 1.3 的 `ctx.host.prefs` 读写宿主白名单偏好，请将 `"api"` 设为 `"^1.3.0"` 并声明 `prefs.read` / `prefs.write` 权限与 `contributes.prefs` 键白名单。
 
 ## 4. 编译并打包 `.rosex`
 
