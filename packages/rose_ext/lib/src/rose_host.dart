@@ -7,10 +7,11 @@ import 'disposable.dart';
 import 'hooks.dart';
 import 'models.dart';
 import 'platform.dart';
+import 'prefs.dart';
 
 /// 扩展可见的宿主门面根接口，见 02-api.md 第 7 节。
 abstract interface class RoseHost {
-  static const String apiVersion = '1.2.0';
+  static const String apiVersion = '1.3.0';
 
   RoomHost get room;
   MessageHost get message;
@@ -34,6 +35,9 @@ abstract interface class RoseHost {
 
   /// 主动的系统操作。自 1.2.0 起提供。
   SystemHost get system;
+
+  /// 宿主内置偏好安全读写门面。自 1.3.0 起提供。
+  PrefsHost get prefs;
 }
 
 /// 房间与连接状态门面（需要 `room.read`）。

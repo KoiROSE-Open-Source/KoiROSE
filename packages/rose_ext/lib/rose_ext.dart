@@ -11,6 +11,7 @@ export 'src/models.dart';
 export 'src/permissions.dart';
 export 'src/platform.dart';
 export 'src/plugin.dart';
+export 'src/prefs.dart';
 export 'src/rose_host.dart';
 export 'src/semver.dart';
 export 'src/slot_types.dart';

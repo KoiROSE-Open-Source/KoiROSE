@@ -5,7 +5,7 @@
 <h1 align="center">KoiROSE</h1>
 
 <p align="center">
-  跨平台 IIROSE 客户端官方发行版（Windows / Android / macOS / iOS / Linux）与扩展开发套件（SDK 1.2.0、打包工具链、插件开发文档与示例模块）
+  跨平台 IIROSE 客户端官方发行版（Windows / Android / macOS / iOS / Linux）与扩展开发套件（SDK 1.3.0、打包工具链、插件开发文档与示例模块）
 </p>
 
 <p align="center">
@@ -19,12 +19,12 @@
 
 ## 仓库内容
 
-本仓库用于发布 **KoiROSE** 客户端五端正式版安装包（见 [最新 Release](https://github.com/KoiROSE-Open-Source/KoiROSE/releases/latest)），并开源完整的插件开发生态（当前 SDK 接口版本 **`1.2.0`**）：
+本仓库用于发布 **KoiROSE** 客户端五端正式版安装包（见 [最新 Release](https://github.com/KoiROSE-Open-Source/KoiROSE/releases/latest)），并开源完整的插件开发生态（当前 SDK 接口版本 **`1.3.0`**）：
 
 | 目录 | 说明 |
 | --- | --- |
-| [`docs/`](docs/README.md) | 插件开发文档（快速上手、清单与权限、SDK API 参考、**SDK 1.2 钩子与平台层指南**、打包与订阅源发布） |
-| [`packages/rose_ext/`](packages/rose_ext/) | KoiROSE 公开扩展接口 SDK（`RosePlugin`、`RoseContext`、钩子 `Hooks` / `Tunables`、资源 `RoseAssets`、管线、插槽、权限与 UI 组件原语） |
+| [`docs/`](docs/README.md) | 插件开发文档（快速上手、清单与权限、SDK API 参考、SDK 1.2 钩子与平台层、**SDK 1.3 宿主偏好安全读写 `host.prefs`**、打包与订阅源发布） |
+| [`packages/rose_ext/`](packages/rose_ext/) | KoiROSE 公开扩展接口 SDK（`RosePlugin`、`RoseContext`、`PrefsHost`、钩子 `Hooks` / `Tunables`、资源 `RoseAssets`、管线、插槽、权限与 UI 组件原语） |
 | [`tool/rosex.dart`](tool/rosex.dart) | 扩展脚手架、`.rosex` 字节码打包与订阅源签名工具（`rosex` CLI） |
 | [`examples/extensions/user_notes/`](examples/extensions/user_notes/) | SDK 1.2 示例：**用户备注**（`example.user_notes`），演示 `look.user` 别名、`menu.user` 菜单追加、`list.profileSections` 与 `ctx.invalidate` |
 | [`examples/extensions/icon_theme/`](examples/extensions/icon_theme/) | SDK 1.2 示例：**图标主题**（`example.icon_theme`），演示 `assets/` 打包字体、`look.icon` 替换字形与 `look.theme` 种子色 |

@@ -22,7 +22,11 @@ enum RosePermission {
   systemIntegrate('system.integrate', '与系统集成',
       '能改变应用在窗口之外的样子，例如应用图标、角标、通知外观、托盘与系统快捷方式。'),
   hostPatch('host.patch', '修改应用的系统级行为',
-      '能改变应用与系统的交互方式，例如通知栏播放信息、打开链接的方式，以及部分原生参数。');
+      '能改变应用与系统的交互方式，例如通知栏播放信息、打开链接的方式，以及部分原生参数。'),
+  prefsRead('prefs.read', '读取应用偏好设置',
+      '能读取它声明的客户端内置偏好（如欢迎文案），并监听变化；无法读取账号密码、登录凭据或聊天记录。'),
+  prefsWrite('prefs.write', '修改应用偏好设置',
+      '能修改它声明的客户端内置偏好（如欢迎文案）并立即生效；无法修改账号密码或安全设置。');
 
   const RosePermission(this.key, this.label, this.explanation);
 
@@ -40,7 +44,8 @@ enum RosePermission {
       this == eventIntercept ||
       this == uiDecorate ||
       this == systemIntegrate ||
-      this == hostPatch;
+      this == hostPatch ||
+      this == prefsWrite;
 
   static final Map<String, RosePermission> _byKey = {
     for (final p in values) p.key: p,

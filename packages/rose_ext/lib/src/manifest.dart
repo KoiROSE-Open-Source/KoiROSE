@@ -183,6 +183,7 @@ final class PluginContributes {
     this.slots = const [],
     this.hooks = const [],
     this.commands = const [],
+    this.prefs = const [],
   });
 
   final List<String> pipelines;
@@ -192,6 +193,9 @@ final class PluginContributes {
   /// 需要权限的钩子还要在 `permissions` 里声明对应权限。
   final List<String> hooks;
   final List<String> commands;
+
+  /// 扩展声明访问的宿主内置偏好白名单键（自 SDK 1.3.0 起提供）。
+  final List<String> prefs;
 
   /// 去掉可选标记的钩子名。
   Iterable<String> get hookNames =>
@@ -214,6 +218,9 @@ final class PluginContributes {
       commands: List<String>.unmodifiable(
         _optionalStringList(json, 'commands') ?? const <String>[],
       ),
+      prefs: List<String>.unmodifiable(
+        _optionalStringList(json, 'prefs') ?? const <String>[],
+      ),
     );
   }
 
@@ -222,6 +229,7 @@ final class PluginContributes {
         'slots': List<String>.of(slots),
         if (hooks.isNotEmpty) 'hooks': List<String>.of(hooks),
         'commands': List<String>.of(commands),
+        if (prefs.isNotEmpty) 'prefs': List<String>.of(prefs),
       };
 }
 

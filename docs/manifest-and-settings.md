@@ -36,7 +36,7 @@
 | `id` | 是 | `string` | 反向域名风格唯一标识（`^[a-z0-9]+([._-][a-z0-9]+)+$`），不可使用保留前缀 `iirose.` |
 | `name` | 是 | `string` | 扩展显示名称 |
 | `version` | 是 | `string` | 语义化版本号（如 `1.0.0`） |
-| `api` | 是 | `string` | 兼容的宿主 SDK 版本范围（`^1.0.0`；用 `host.privacy` 需 `^1.1.0`；用 1.2 钩子、资源或平台门面需 `^1.2.0`） |
+| `api` | 是 | `string` | 兼容的宿主 SDK 版本范围（`^1.0.0`；用 `host.privacy` 需 `^1.1.0`；用 1.2 钩子、资源或平台门面需 `^1.2.0`；用 1.3 `host.prefs` 需 `^1.3.0`） |
 | `description` | 否 | `string` | 扩展简介 |
 | `author` | 否 | `string` | 作者名称 |
 | `homepage` | 否 | `string` | 项目主页 URL（仅允许 `http` / `https`） |
@@ -45,13 +45,13 @@
 | `platforms` | 否 | `string[] \| null` | 限制运行平台（`windows` / `macos` / `linux` / `android` / `ios`），`null` 表示全平台 |
 | `permissions` | 否 | `string[]` | 申请的权限键列表，安装与新增权限升级时必须经用户明确授权 |
 | `netHosts` | 否 | `string[]` | 当包含 `net` 权限时必须声明的允许访问域名白名单（支持精确主机与 `*.domain.com`，通配符主机在授权框中会醒目提示） |
-| `contributes` | 否 | `object` | `hooks`（1.2 钩子声明，末尾加 `?` 表示可选）、`pipelines`、`slots`（调用 `slots.wrap`/`replace` 的位置名必填）、`commands` |
+| `contributes` | 否 | `object` | `hooks`（1.2 钩子声明，末尾加 `?` 表示可选）、`prefs`（1.3 宿主偏好白名单键声明，新增键升级时需重新授权）、`pipelines`、`slots`（调用 `slots.wrap`/`replace` 的位置名必填）、`commands` |
 | `settings` | 否 | `object[]` | 声明式设置项数组，宿主自动按统一视觉规范渲染设置页 |
 | `locales` | 否 | `object` | 可选的多语言映射（`localeCode -> { 原文: 译文 }`），用于在扩展未启用或发现页预览时本地化名称、简介、命令和设置项 |
 
 ---
 
-## 2. 权限模型与安全红线（19 项权限）
+## 2. 权限模型与安全红线（21 项权限）
 
 未声明权限而调用对应门面、管线或钩子会抛出 `PermissionDenied`（不计入多次出错自动停用阈值；但若在 `activate` 阶段未捕获导致激活失败，扩展状态会标记为「启动失败」并在详情页运行状况中自动展开展示缺失的权限）。高敏感权限在安装授权框中会以警示色高亮提示，同时逐项列出该权限所覆盖钩子的宿主说明。
 
@@ -76,6 +76,8 @@
 | `ui.decorate` | **是** | 应用窗口内外观与区域改动：`look.user`、`look.room`、`look.icon`、`look.theme`、`look.sound`、`look.systemBars`、`look.window`、全部 `ui.<area>`、改动宿主菜单项、1.1 的 `wrap`/`replace` 及 `Slots.overlay` |
 | `system.integrate` | **是** | **（SDK 1.2 新增）** 与系统集成：`look.notification`、`look.appBadge`、`look.appIcon`、`look.tray`、`list.trayMenu`、`list.appShortcuts`，以及 `host.system.share`、`keepAwake`、`setLaunchAtLogin` |
 | `host.patch` | **是** | **（SDK 1.2 新增）** 修改应用的系统级行为：全部 `service.*` 钩子与 `tune.*` 平台参数 |
+| `prefs.read` | 否 | **（SDK 1.3 新增）** 读取清单 `contributes.prefs` 中声明的宿主白名单偏好键并订阅变更 |
+| `prefs.write` | **是** | **（SDK 1.3 新增）** 修改或重置清单 `contributes.prefs` 中声明的宿主白名单偏好键并即时生效（每分钟限流 30 次） |
 
 ### 安全沙箱与稳定性约束
 - **凭据与隐私隔离**：扩展永远无法获取用户密码、已保存账号凭据、房间密码、应用锁哈希或设备指纹；`host.device` 不包含 IMEI、序列号、Android ID 等任何唯一标识。

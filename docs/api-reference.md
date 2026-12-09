@@ -7,7 +7,7 @@ import 'package:rose_ext/rose_ext.dart';
 import 'package:rose_ext/ui.dart';
 ```
 
-当前宿主公开接口版本为 **`RoseHost.apiVersion == '1.2.0'`**（向后兼容声明 `^1.0.0` / `^1.1.0` 的扩展；使用 `host.privacy` 需 `^1.1.0`，使用钩子、`ctx.assets` 或 1.2 平台门面请声明 `"api": "^1.2.0"`）。
+当前宿主公开接口版本为 **`RoseHost.apiVersion == '1.3.0'`**（向后兼容声明 `^1.0.0` / `^1.1.0` / `^1.2.0` 的扩展；使用 `host.privacy` 需 `^1.1.0`，使用钩子、`ctx.assets` 或 1.2 平台门面需 `^1.2.0`，使用 `host.prefs` 请声明 `"api": "^1.3.0"`）。
 
 ---
 
@@ -82,7 +82,7 @@ abstract interface class RosePlugin {
 
 ---
 
-## 4. 宿主门面（`ctx.host`，共 14 组）
+## 4. 宿主门面（`ctx.host`，共 15 组）
 
 | 门面 | 常用方法与属性 |
 | --- | --- |
@@ -97,6 +97,7 @@ abstract interface class RosePlugin {
 | `host.wire` | `send(frame)`（需 `wire.write` 权限，拒绝 `*` 开头登录帧） |
 | `host.i18n` | `localeCode`、`changes`、`tr(key, [params])`（无需权限） |
 | `host.privacy` | **（1.1 新增，只读、无需权限）** `allowPublicTranslationFallback`、`allowPublicTranslationFallbackChanges` |
+| `host.prefs` | **（1.3 新增，需 `prefs.read` / `prefs.write` 与 `contributes.prefs` 键白名单）** `catalog()`、`currentAccountScopeId`、`get(key)`、`snapshot({keys})`、`set(key, value, {expectedRevision})`、`reset(key, {expectedRevision})`、`watch({keys})`，详解见 [SDK 1.3 宿主偏好安全读写](host-preferences.md) |
 | `host.hooks` | **（1.2 新增，无需权限）** `HookCatalog`：`supports(hook)`、`specOf(name)`、`all`，反映当前平台真实可用钩子目录 |
 | `host.device` | **（1.2 新增，无需权限，无唯一标识）** `platform`（`android`/`ios`/`macos`/`windows`/`linux`）、`osVersion`、`androidSdk`、`manufacturer`、`brand`、`model`、`romName`、`romVersion`、`appVersion` |
 | `host.system` | **（1.2 新增）** `haptic(haptic)`（无需权限）、`launchAtLogin`（读无需权限）、`share({text, url, file})`（`system.integrate`）、`keepAwake()`（`system.integrate`）、`setLaunchAtLogin(enabled)`（`system.integrate`，需用户确认） |
